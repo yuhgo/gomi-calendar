@@ -9,3 +9,4 @@ dist
 .vinxi
 .vite
 routeTree.gen.ts
+.claude/
