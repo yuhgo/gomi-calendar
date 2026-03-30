@@ -1,0 +1,12 @@
+{
+  "name": "gomi-calendar",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "devDependencies": {
+    "vite-plus": "^0.1.14"
+  }
+}
