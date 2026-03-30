@@ -1,0 +1,27 @@
+{
+  "name": "gomi-calendar-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+
+  // D1 Database
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gomi-calendar-db",
+      "database_id": "TODO_REPLACE_WITH_ACTUAL_ID"
+    }
+  ],
+
+  // R2 Bucket (PDF保存用)
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "gomi-calendar-pdfs"
+    }
+  ],
+
+  // Cron Triggers (毎日21時JST = 12:00 UTC)
+  "triggers": {
+    "crons": ["0 12 * * *"]
+  }
+}
