@@ -10,7 +10,6 @@ import {
   CalendarHeading,
   CalendarNavButton,
   CalendarCell,
-  Spinner,
   Surface,
 } from '@heroui/react'
 import { today, getLocalTimeZone } from '@internationalized/date'
@@ -74,15 +73,12 @@ function CalendarPage() {
         </Surface>
 
         <div className="w-full flex-1">
-          {loading ? (
-            <Spinner />
-          ) : (
-            <GarbageCard
-              label="選択した日"
-              date={dateStr}
-              schedules={schedules}
-            />
-          )}
+          <GarbageCard
+            label="選択した日"
+            date={dateStr}
+            schedules={schedules}
+            loading={loading}
+          />
         </div>
       </div>
     </div>

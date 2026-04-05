@@ -1,4 +1,4 @@
-import { Card, CardContent, Chip } from '@heroui/react'
+import { Card, CardContent, Chip, Spinner } from '@heroui/react'
 import type { GarbageSchedule } from '../lib/api'
 import { formatDateJp } from '../lib/date'
 
@@ -6,12 +6,14 @@ interface GarbageCardProps {
   label: string
   date: string
   schedules: GarbageSchedule[]
+  loading?: boolean
 }
 
 export default function GarbageCard({
   label,
   date,
   schedules,
+  loading = false,
 }: GarbageCardProps) {
   return (
     <Card shadow="sm">
@@ -23,7 +25,11 @@ export default function GarbageCard({
           <span className="text-lg font-bold">{formatDateJp(date)}</span>
         </div>
 
-        {schedules.length > 0 ? (
+        {loading ? (
+          <div className="flex justify-center py-2">
+            <Spinner size="sm" />
+          </div>
+        ) : schedules.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {schedules.map((s) => (
               <Chip
