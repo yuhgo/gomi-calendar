@@ -1,8 +1,7 @@
 @import "tailwindcss";
-@import "@heroui/styles/dist/base/base.css" layer(base);
-@import "@heroui/styles/dist/components/index.css" layer(components);
-@import "@heroui/styles/dist/themes/default/index.css" layer(theme);
-@import "@heroui/styles/dist/utilities/index.css";
+@import "@heroui/styles";
+
+@source "../node_modules/@heroui/react";
 
 @theme {
   --font-sans: system-ui, -apple-system, sans-serif;

@@ -14,37 +14,71 @@ import {
 } from '@heroui/react'
 import { today, getLocalTimeZone } from '@internationalized/date'
 import type { DateValue } from '@internationalized/date'
-import { fetchSchedules, type GarbageSchedule } from '../lib/api'
+import {
+  getSchedules,
+  type GarbageSchedule,
+} from '../lib/schedules.functions'
 import GarbageCard from '../components/GarbageCard'
 
 const DEFAULT_REGION = 'odawara-aratama'
 
-export const Route = createFileRoute('/calendar')({ component: CalendarPage })
+function dateValueToString(d: DateValue): string {
+  return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`
+}
+
+export const Route = createFileRoute('/calendar')({
+  loader: async () => {
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = String(now.getMonth() + 1).padStart(2, '0')
+    const d = String(now.getDate()).padStart(2, '0')
+    const todayStr = `${y}-${m}-${d}`
+
+    const schedules = await getSchedules({
+      data: { regionId: DEFAULT_REGION, date: todayStr },
+    })
+
+    return { initialDate: todayStr, initialSchedules: schedules }
+  },
+  component: CalendarPage,
+})
 
 function CalendarPage() {
+  const { initialDate, initialSchedules } = Route.useLoaderData()
+
   const [selectedDate, setSelectedDate] = useState<DateValue>(
     today(getLocalTimeZone()),
   )
-  const [schedules, setSchedules] = useState<GarbageSchedule[]>([])
+  const [schedules, setSchedules] =
+    useState<GarbageSchedule[]>(initialSchedules)
   const [loading, setLoading] = useState(false)
 
-  const dateStr = `${selectedDate.year}-${String(selectedDate.month).padStart(2, '0')}-${String(selectedDate.day).padStart(2, '0')}`
+  const dateStr = dateValueToString(selectedDate)
 
   useEffect(() => {
+    // 初期表示はloaderデータを使うのでスキップ
+    if (dateStr === initialDate) return
+
+    let cancelled = false
     async function load() {
       setLoading(true)
       try {
-        const result = await fetchSchedules(DEFAULT_REGION, dateStr)
-        setSchedules(result)
+        const result = await getSchedules({
+          data: { regionId: DEFAULT_REGION, date: dateStr },
+        })
+        if (!cancelled) setSchedules(result)
       } catch (e) {
         console.error(e)
-        setSchedules([])
+        if (!cancelled) setSchedules([])
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
     load()
-  }, [dateStr])
+    return () => {
+      cancelled = true
+    }
+  }, [dateStr, initialDate])
 
   return (
     <div className="space-y-6">
@@ -52,10 +86,7 @@ function CalendarPage() {
 
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         <Surface className="rounded-xl p-4 shadow-md">
-          <Calendar
-            value={selectedDate}
-            onChange={setSelectedDate}
-          >
+          <Calendar value={selectedDate} onChange={setSelectedDate}>
             <CalendarHeader>
               <CalendarNavButton slot="previous" />
               <CalendarHeading />

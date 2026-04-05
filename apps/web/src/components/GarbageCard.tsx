@@ -1,5 +1,5 @@
 import { Card, CardContent, Chip, Spinner } from '@heroui/react'
-import type { GarbageSchedule } from '../lib/api'
+import type { GarbageSchedule } from '../lib/schedules.functions'
 import { formatDateJp } from '../lib/date'
 
 interface GarbageCardProps {

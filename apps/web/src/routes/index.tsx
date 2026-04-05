@@ -1,84 +1,52 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState, useEffect } from 'react'
-import { Spinner } from '@heroui/react'
-import { fetchSchedules, type GarbageSchedule } from '../lib/api'
-import { toDateString, getToday, addDays } from '../lib/date'
+import {
+  getMultiDaySchedules,
+  type GarbageSchedule,
+} from '../lib/schedules.functions'
 import GarbageCard from '../components/GarbageCard'
 
 const DEFAULT_REGION = 'odawara-aratama'
 
-export const Route = createFileRoute('/')({ component: Home })
+function toDateString(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+export const Route = createFileRoute('/')({
+  loader: async () => {
+    const now = new Date()
+    const dates = [0, 1, 2].map((offset) => {
+      const d = new Date(now)
+      d.setDate(d.getDate() + offset)
+      return toDateString(d)
+    })
+
+    const results = await getMultiDaySchedules({
+      data: { regionId: DEFAULT_REGION, dates },
+    })
+
+    return { results }
+  },
+  component: Home,
+})
 
 function Home() {
-  const today = getToday()
-  const tomorrow = addDays(today, 1)
-  const dayAfter = addDays(today, 2)
-
-  const todayStr = toDateString(today)
-  const tomorrowStr = toDateString(tomorrow)
-  const dayAfterStr = toDateString(dayAfter)
-
-  const [todaySchedules, setTodaySchedules] = useState<GarbageSchedule[]>([])
-  const [tomorrowSchedules, setTomorrowSchedules] = useState<GarbageSchedule[]>(
-    [],
-  )
-  const [dayAfterSchedules, setDayAfterSchedules] = useState<
-    GarbageSchedule[]
-  >([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const [t, tm, da] = await Promise.all([
-          fetchSchedules(DEFAULT_REGION, todayStr),
-          fetchSchedules(DEFAULT_REGION, tomorrowStr),
-          fetchSchedules(DEFAULT_REGION, dayAfterStr),
-        ])
-        setTodaySchedules(t)
-        setTomorrowSchedules(tm)
-        setDayAfterSchedules(da)
-      } catch (e) {
-        setError('データの取得に失敗しました')
-        console.error(e)
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [todayStr, tomorrowStr, dayAfterStr])
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="rounded-xl border border-danger-200 bg-danger-50 p-4 text-sm text-danger">
-        {error}
-      </div>
-    )
-  }
+  const { results } = Route.useLoaderData()
+  const labels = ['今日', '明日', '明後日']
 
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-bold">ごみ出し情報</h2>
-      <GarbageCard label="今日" date={todayStr} schedules={todaySchedules} />
-      <GarbageCard
-        label="明日"
-        date={tomorrowStr}
-        schedules={tomorrowSchedules}
-      />
-      <GarbageCard
-        label="明後日"
-        date={dayAfterStr}
-        schedules={dayAfterSchedules}
-      />
+      {results.map((r, i) => (
+        <GarbageCard
+          key={r.date}
+          label={labels[i]}
+          date={r.date}
+          schedules={r.schedules}
+        />
+      ))}
     </div>
   )
 }
