@@ -134,24 +134,23 @@ class SlackProvider implements NotificationProvider { ... }
 
 ## タスク一覧
 
-### Phase 1: プロジェクト基盤 `cc:TODO`
+### Phase 1: プロジェクト基盤 `cc:DONE`
 - [ ] Vite+ でモノレポ初期化
 - [ ] apps/web (TanStack Start) セットアップ
 - [ ] apps/worker (Hono + Cloudflare Workers) セットアップ
 - [ ] packages/shared セットアップ
 - [ ] Cloudflare D1 / R2 バインディング設定
 
-### Phase 2: DB・データモデル `cc:TODO`
+### Phase 2: DB・データモデル `cc:DONE`
 - [ ] D1スキーマ定義・マイグレーション作成
 - [ ] 地域マスタデータ投入 (小田原市)
 
-### Phase 3: PDF取得・解析 `cc:TODO`
-- [ ] 小田原市ごみカレンダーPDF URLの調査・取得ロジック
-- [ ] R2へのPDF保存
-- [ ] Claude APIによるPDF解析 → 構造化データ変換
-- [ ] 解析結果をD1に登録
+### Phase 3: PDF取得・解析（GitHub Actions + Claude Code） `cc:DONE`
+- [x] 小田原市ごみカレンダーPDF URLの調査
+- [x] GitHub Actions + Claude Code でPDF解析 → D1投入の方針決定
+- [ ] GitHub Actions ワークフロー作成（Claude Code でPDF解析 → wrangler d1 execute でD1投入）
 
-### Phase 4: 通知機能 `cc:TODO`
+### Phase 4: 通知機能 `cc:DONE`
 - [ ] 通知プロバイダーインターフェース設計
 - [ ] LINE Messaging API プロバイダー実装
 - [ ] 通知メッセージ組み立てロジック
@@ -164,6 +163,6 @@ class SlackProvider implements NotificationProvider { ... }
 - [ ] Cloudflare Pagesへのデプロイ設定
 
 ### Phase 6: 運用・改善 `cc:TODO`
-- [ ] 月次PDF自動更新 (毎月1日にPDF再取得・解析)
+- [ ] GitHub Actions ワークフロー（PDF解析 → D1投入）
 - [ ] エラーハンドリング・リトライ
 - [ ] 通知ログ・モニタリング
