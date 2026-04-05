@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
+import { Spinner } from '@heroui/react'
 import { fetchSchedules, type GarbageSchedule } from '../lib/api'
 import { toDateString, getToday, addDays } from '../lib/date'
 import GarbageCard from '../components/GarbageCard'
@@ -18,8 +19,12 @@ function Home() {
   const dayAfterStr = toDateString(dayAfter)
 
   const [todaySchedules, setTodaySchedules] = useState<GarbageSchedule[]>([])
-  const [tomorrowSchedules, setTomorrowSchedules] = useState<GarbageSchedule[]>([])
-  const [dayAfterSchedules, setDayAfterSchedules] = useState<GarbageSchedule[]>([])
+  const [tomorrowSchedules, setTomorrowSchedules] = useState<GarbageSchedule[]>(
+    [],
+  )
+  const [dayAfterSchedules, setDayAfterSchedules] = useState<
+    GarbageSchedule[]
+  >([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,14 +52,14 @@ function Home() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="text-gray-400">読み込み中...</div>
+        <Spinner />
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="rounded-xl border border-danger-200 bg-danger-50 p-4 text-sm text-danger">
         {error}
       </div>
     )
@@ -62,12 +67,18 @@ function Home() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-        ごみ出し情報
-      </h2>
+      <h2 className="text-xl font-bold">ごみ出し情報</h2>
       <GarbageCard label="今日" date={todayStr} schedules={todaySchedules} />
-      <GarbageCard label="明日" date={tomorrowStr} schedules={tomorrowSchedules} />
-      <GarbageCard label="明後日" date={dayAfterStr} schedules={dayAfterSchedules} />
+      <GarbageCard
+        label="明日"
+        date={tomorrowStr}
+        schedules={tomorrowSchedules}
+      />
+      <GarbageCard
+        label="明後日"
+        date={dayAfterStr}
+        schedules={dayAfterSchedules}
+      />
     </div>
   )
 }

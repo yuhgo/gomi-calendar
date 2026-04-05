@@ -135,30 +135,31 @@ class SlackProvider implements NotificationProvider { ... }
 ## タスク一覧
 
 ### Phase 1: プロジェクト基盤 `cc:DONE`
-- [ ] Vite+ でモノレポ初期化
-- [ ] apps/web (TanStack Start) セットアップ
-- [ ] apps/worker (Hono + Cloudflare Workers) セットアップ
-- [ ] packages/shared セットアップ
-- [ ] Cloudflare D1 / R2 バインディング設定
+- [x] Vite+ でモノレポ初期化
+- [x] apps/web (TanStack Start) セットアップ
+- [x] apps/worker (Hono + Cloudflare Workers) セットアップ
+- [x] packages/shared セットアップ
+- [x] Cloudflare D1 / R2 バインディング設定
 
 ### Phase 2: DB・データモデル `cc:DONE`
-- [ ] D1スキーマ定義・マイグレーション作成
-- [ ] 地域マスタデータ投入 (小田原市)
+- [x] D1スキーマ定義・マイグレーション作成
+- [x] 地域マスタデータ投入 (小田原市: 豊川・新玉・万年地区)
 
-### Phase 3: PDF取得・解析（GitHub Actions + Claude Code） `cc:DONE`
+### Phase 3: PDF取得・解析（GitHub Actions + Claude Code） `cc:WIP`
 - [x] 小田原市ごみカレンダーPDF URLの調査
 - [x] GitHub Actions + Claude Code でPDF解析 → D1投入の方針決定
 - [ ] GitHub Actions ワークフロー作成（Claude Code でPDF解析 → wrangler d1 execute でD1投入）
 
 ### Phase 4: 通知機能 `cc:DONE`
-- [ ] 通知プロバイダーインターフェース設計
-- [ ] LINE Messaging API プロバイダー実装
-- [ ] 通知メッセージ組み立てロジック
-- [ ] Cloudflare Cron Triggers 設定 (毎日21時JST)
+- [x] 通知プロバイダーインターフェース設計
+- [x] LINE Messaging API プロバイダー実装
+- [x] 通知メッセージ組み立てロジック
+- [x] Cloudflare Cron Triggers 設定 (毎日21時JST)
 
-### Phase 5: フロントエンド `cc:TODO`
-- [ ] 地域設定ページ (地域選択・カレンダーURL設定)
-- [ ] ごみカレンダー表示ページ
+### Phase 5: フロントエンド `cc:DONE`
+- [x] ホームページ (今日・明日・明後日のごみ出し情報)
+- [x] ごみカレンダー表示ページ (月間カレンダー)
+- [ ] 地域設定ページ (地域選択)
 - [ ] ユーザー設定ページ (通知ON/OFF)
 - [ ] Cloudflare Pagesへのデプロイ設定
 

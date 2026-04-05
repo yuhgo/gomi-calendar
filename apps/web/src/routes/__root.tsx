@@ -1,4 +1,5 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { I18nProvider } from 'react-aria-components'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 
@@ -22,14 +23,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen bg-gray-50 font-sans antialiased dark:bg-gray-950">
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+        <I18nProvider locale="ja-JP">
+          <div className="flex min-h-screen flex-col">
+            <Header />
+            <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+              <Outlet />
+            </main>
+            <Footer />
+          </div>
+        </I18nProvider>
         <Scripts />
       </body>
     </html>
