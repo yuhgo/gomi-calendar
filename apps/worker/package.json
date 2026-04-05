@@ -9,7 +9,6 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.80.0",
     "@gomi-calendar/shared": "workspace:*",
     "hono": "^4"
   },

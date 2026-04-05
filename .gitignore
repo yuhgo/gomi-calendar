@@ -10,3 +10,5 @@ dist
 .vite
 routeTree.gen.ts
 .claude/
+.dev.vars
+.playwright-cli/
