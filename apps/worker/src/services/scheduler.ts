@@ -18,7 +18,7 @@ interface UserRow {
 /**
  * 日付をJSTで YYYY-MM-DD 形式にフォーマット
  */
-function toJstDateString(date: Date): string {
+export function toJstDateString(date: Date): string {
   const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000)
   return jst.toISOString().split("T")[0]
 }
@@ -26,7 +26,7 @@ function toJstDateString(date: Date): string {
 /**
  * 日付を「M/D (曜日)」形式にフォーマット
  */
-function formatDateJp(dateStr: string): string {
+export function formatDateJp(dateStr: string): string {
   const days = ["日", "月", "火", "水", "木", "金", "土"]
   const date = new Date(dateStr + "T00:00:00+09:00")
   const month = date.getMonth() + 1
@@ -38,7 +38,7 @@ function formatDateJp(dateStr: string): string {
 /**
  * 通知メッセージを組み立てる
  */
-function buildNotificationMessage(
+export function buildNotificationMessage(
   tomorrowDate: string,
   dayAfterDate: string,
   tomorrowSchedules: ScheduleRow[],
