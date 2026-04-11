@@ -2,6 +2,11 @@
   "name": "gomi-calendar",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @gomi-calendar/worker dev & pnpm --filter @gomi-calendar/web dev",
+    "dev:web": "pnpm --filter @gomi-calendar/web dev",
+    "dev:worker": "pnpm --filter @gomi-calendar/worker dev"
+  },
   "engines": {
     "node": ">=20"
   },
