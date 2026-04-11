@@ -12,4 +12,10 @@ routeTree.gen.ts
 .claude/
 .dev.vars
 .playwright-cli/
+test-results/
+playwright-report/
 .windsurf/
+
+# グローバル gitignore の無効化（プロジェクトで追跡するファイル）
+!CLAUDE.md
+!AGENTS.md

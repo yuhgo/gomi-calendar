@@ -10,6 +10,10 @@
     }
   },
   "scripts": {
-    "check": "vp check"
+    "check": "vp check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.4"
   }
 }
