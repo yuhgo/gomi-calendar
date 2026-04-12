@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import {
   Calendar,
@@ -18,7 +18,9 @@ import {
   getSchedules,
   type GarbageSchedule,
 } from '../lib/schedules.functions'
+import { getRegions } from '../lib/regions.functions'
 import GarbageCard from '../components/GarbageCard'
+import RegionSelector from '../components/RegionSelector'
 
 const DEFAULT_REGION = 'odawara-aratama'
 
@@ -27,24 +29,38 @@ function dateValueToString(d: DateValue): string {
 }
 
 export const Route = createFileRoute('/calendar')({
-  loader: async () => {
+  validateSearch: (search: Record<string, unknown>): { regionId?: string } => ({
+    regionId: (search.regionId as string) || undefined,
+  }),
+  loaderDeps: ({ search }) => ({ regionId: search.regionId || DEFAULT_REGION }),
+  loader: async ({ deps }) => {
     const now = new Date()
     const y = now.getFullYear()
     const m = String(now.getMonth() + 1).padStart(2, '0')
     const d = String(now.getDate()).padStart(2, '0')
     const todayStr = `${y}-${m}-${d}`
 
-    const schedules = await getSchedules({
-      data: { regionId: DEFAULT_REGION, date: todayStr },
-    })
+    const [schedules, regions] = await Promise.all([
+      getSchedules({
+        data: { regionId: deps.regionId, date: todayStr },
+      }),
+      getRegions(),
+    ])
 
-    return { initialDate: todayStr, initialSchedules: schedules }
+    return {
+      initialDate: todayStr,
+      initialSchedules: schedules,
+      regions,
+      regionId: deps.regionId,
+    }
   },
   component: CalendarPage,
 })
 
 function CalendarPage() {
-  const { initialDate, initialSchedules } = Route.useLoaderData()
+  const { initialDate, initialSchedules, regions, regionId } =
+    Route.useLoaderData()
+  const navigate = useNavigate()
 
   const [selectedDate, setSelectedDate] = useState<DateValue>(
     today(getLocalTimeZone()),
@@ -64,7 +80,7 @@ function CalendarPage() {
       setLoading(true)
       try {
         const result = await getSchedules({
-          data: { regionId: DEFAULT_REGION, date: dateStr },
+          data: { regionId, date: dateStr },
         })
         if (!cancelled) setSchedules(result)
       } catch (e) {
@@ -78,11 +94,28 @@ function CalendarPage() {
     return () => {
       cancelled = true
     }
-  }, [dateStr, initialDate])
+  }, [dateStr, initialDate, regionId])
+
+  // 地区が変わった場合、initialSchedules を反映
+  useEffect(() => {
+    setSchedules(initialSchedules)
+  }, [initialSchedules])
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">カレンダー</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">カレンダー</h2>
+        <RegionSelector
+          regions={regions}
+          selectedRegionId={regionId}
+          onRegionChange={(newRegionId) => {
+            navigate({
+              to: '/calendar',
+              search: { regionId: newRegionId },
+            })
+          }}
+        />
+      </div>
 
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         <Surface className="rounded-xl p-4 shadow-md">
