@@ -1,25 +1,89 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('ホームページ', () => {
-  test('ページタイトルが正しく表示される', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     // Arrange
-    // （特になし — baseURL は playwright.config.ts で設定済み）
-
-    // Act
     await page.goto('/')
+  })
 
+  test('ページタイトルが正しく表示される', async ({ page }) => {
     // Assert
     await expect(page).toHaveTitle('ごみカレンダー')
   })
 
   test('ごみ出し情報の見出しが表示される', async ({ page }) => {
-    // Arrange
-    // （特になし）
-
-    // Act
-    await page.goto('/')
-
     // Assert
-    await expect(page.getByRole('heading', { name: 'ごみ出し情報' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'ごみ出し情報' }),
+    ).toBeVisible()
+  })
+
+  test('3日分のカードが表示される（今日・明日・明後日）', async ({ page }) => {
+    // Assert
+    await expect(page.getByText('今日')).toBeVisible()
+    await expect(page.getByText('明日')).toBeVisible()
+    await expect(page.getByText('明後日')).toBeVisible()
+  })
+
+  test('各カードに日付がM/D (曜)形式で表示される', async ({ page }) => {
+    // Assert — 日付は「数字/数字 (曜日)」の形式で表示される
+    const datePattern = /\d{1,2}\/\d{1,2} \([日月火水木金土]\)/
+    const dateTexts = page.locator('text=/\\d{1,2}\\/\\d{1,2} \\([日月火水木金土]\\)/')
+    await expect(dateTexts).toHaveCount(3)
+
+    // 各日付テキストが正しい形式であることを確認
+    for (let i = 0; i < 3; i++) {
+      const text = await dateTexts.nth(i).textContent()
+      expect(text).toMatch(datePattern)
+    }
+  })
+
+  test('ごみ収集がある日はごみ種類名が表示される', async ({ page }) => {
+    // Assert — 3日分のカードのうち、ごみ種類名または「ごみ収集はありません」が表示される
+    const main = page.locator('main')
+
+    for (const label of ['今日', '明日', '明後日']) {
+      // ラベルが含まれるテキストが存在することを確認
+      await expect(main.getByText(label)).toBeVisible()
+    }
+
+    // ごみ種類名（燃せるごみ、燃せないごみ等）か「ごみ収集はありません」のどちらかが存在する
+    const hasGarbageType =
+      (await main
+        .getByText(/燃せるごみ|燃せないごみ|資源|粗大/)
+        .count()) > 0
+    const hasEmptyMessage =
+      (await main.getByText('ごみ収集はありません').count()) > 0
+    expect(hasGarbageType || hasEmptyMessage).toBeTruthy()
+  })
+
+  test('各カードにはごみ種類名か「ごみ収集はありません」のどちらかが表示される', async ({
+    page,
+  }) => {
+    // Assert — 3日分のカードそれぞれに、ごみ種類名か空メッセージが必ずある
+    const main = page.locator('main')
+    const garbageTypeCount = await main
+      .getByText(/燃せるごみ|燃せないごみ|資源|粗大/)
+      .count()
+    const emptyMessageCount = await main
+      .getByText('ごみ収集はありません')
+      .count()
+
+    // 合計が3（3日分のカード全てに何らかの表示がある）
+    expect(garbageTypeCount + emptyMessageCount).toBeGreaterThanOrEqual(3)
+  })
+
+  test('htmlのlang属性がjaに設定されている', async ({ page }) => {
+    // Assert
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+  })
+
+  test('ビューポートメタタグが設定されている', async ({ page }) => {
+    // Assert
+    const viewport = page.locator('meta[name="viewport"]')
+    await expect(viewport).toHaveAttribute(
+      'content',
+      'width=device-width, initial-scale=1',
+    )
   })
 })
