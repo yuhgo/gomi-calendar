@@ -96,10 +96,11 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 | `regions` | 地区マスタ（id, name, calendar_url） |
 | `garbage_types` | ごみ種類マスタ（id, region_id, name, color） |
 | `garbage_schedules` | 収集スケジュール（id, region_id, garbage_type_id, date） |
-| `users` | ユーザー（id, region_id, line_user_id, notify_enabled） |
+| `users` | ユーザー（id, line_user_id, notify_enabled） |
+| `user_regions` | ユーザー×地区の中間テーブル（user_id, region_id, created_at）※1ユーザー最大2地区 |
 | `notification_logs` | 通知ログ（id, user_id, sent_at, status, message） |
 
-**主要リレーション**: `users.region_id → regions.id`、`garbage_types.region_id → regions.id`、`garbage_schedules.region_id → regions.id`
+**主要リレーション**: `user_regions.user_id → users.id`、`user_regions.region_id → regions.id`、`garbage_types.region_id → regions.id`、`garbage_schedules.region_id → regions.id`
 
 ### 通知プロバイダーパターン
 
@@ -113,6 +114,9 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 | GET | `/api/regions` | 地域一覧 |
 | GET | `/api/regions/:regionId/garbage-types` | 指定地域のごみ種類一覧 |
 | GET | `/api/regions/:regionId/schedules?date=YYYY-MM-DD` | 指定地域・日付のスケジュール |
+| GET | `/api/users/:userId/regions` | ユーザーの登録地区一覧 |
+| POST | `/api/users/:userId/regions` | ユーザーに地区を追加（上限2件） |
+| DELETE | `/api/users/:userId/regions/:regionId` | ユーザーから地区を削除 |
 
 ### PDF解析（Claude Code スキル）
 
