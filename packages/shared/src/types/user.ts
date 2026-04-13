@@ -1,7 +1,13 @@
 export interface User {
-  id: string
-  regionId: string
-  lineUserId: string
-  notifyEnabled: boolean
-  createdAt: string
+  id: string;
+  regionIds: string[];
+  lineUserId: string;
+  notifyEnabled: boolean;
+  createdAt: string;
+}
+
+export interface UserRegion {
+  userId: string;
+  regionId: string;
+  createdAt: string;
 }

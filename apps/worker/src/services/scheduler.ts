@@ -1,76 +1,121 @@
-import { LineProvider } from "../providers/line"
-import type { NotificationMessage } from "../providers/types"
+import { LineProvider } from "../providers/line";
+import type { NotificationMessage } from "../providers/types";
 
 interface ScheduleRow {
-  date: string
-  name: string
-  color: string
+  date: string;
+  name: string;
+  color: string;
 }
 
 interface UserRow {
-  id: string
-  line_user_id: string
-  region_id: string
-  region_name: string
-  calendar_url: string
+  id: string;
+  line_user_id: string;
+}
+
+interface UserRegionRow {
+  region_id: string;
+  region_name: string;
+  calendar_url: string;
+}
+
+export interface RegionSchedule {
+  regionName: string;
+  calendarUrl: string;
+  tomorrowSchedules: ScheduleRow[];
+  dayAfterSchedules: ScheduleRow[];
 }
 
 /**
  * 日付をJSTで YYYY-MM-DD 形式にフォーマット
  */
 export function toJstDateString(date: Date): string {
-  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000)
-  return jst.toISOString().split("T")[0]
+  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  return jst.toISOString().split("T")[0];
 }
 
 /**
  * 日付を「M/D (曜日)」形式にフォーマット
  */
 export function formatDateJp(dateStr: string): string {
-  const days = ["日", "月", "火", "水", "木", "金", "土"]
-  const date = new Date(dateStr + "T00:00:00+09:00")
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const dayOfWeek = days[date.getDay()]
-  return `${month}/${day} (${dayOfWeek})`
+  const days = ["日", "月", "火", "水", "木", "金", "土"];
+  const date = new Date(dateStr + "T00:00:00+09:00");
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const dayOfWeek = days[date.getDay()];
+  return `${month}/${day} (${dayOfWeek})`;
 }
 
 /**
- * 通知メッセージを組み立てる
+ * 1地区分の通知メッセージボディを組み立てる
  */
-export function buildNotificationMessage(
+function buildRegionBody(
   tomorrowDate: string,
   dayAfterDate: string,
   tomorrowSchedules: ScheduleRow[],
   dayAfterSchedules: ScheduleRow[],
-  calendarUrl: string,
-): NotificationMessage {
-  const tomorrowFormatted = formatDateJp(tomorrowDate)
-  const dayAfterFormatted = formatDateJp(dayAfterDate)
+): string {
+  const tomorrowFormatted = formatDateJp(tomorrowDate);
+  const dayAfterFormatted = formatDateJp(dayAfterDate);
 
-  let body = ""
+  let body = "";
 
   if (tomorrowSchedules.length > 0) {
-    const types = tomorrowSchedules.map((s) => s.name).join("、")
-    body += `明日 ${tomorrowFormatted}: ${types}`
+    const types = tomorrowSchedules.map((s) => s.name).join("、");
+    body += `明日 ${tomorrowFormatted}: ${types}`;
   } else {
-    body += `明日 ${tomorrowFormatted}: ごみ収集はありません`
+    body += `明日 ${tomorrowFormatted}: ごみ収集はありません`;
   }
 
-  body += "\n"
+  body += "\n";
 
   if (dayAfterSchedules.length > 0) {
-    const types = dayAfterSchedules.map((s) => s.name).join("、")
-    body += `明後日 ${dayAfterFormatted}: ${types}`
+    const types = dayAfterSchedules.map((s) => s.name).join("、");
+    body += `明後日 ${dayAfterFormatted}: ${types}`;
   } else {
-    body += `明後日 ${dayAfterFormatted}: ごみ収集はありません`
+    body += `明後日 ${dayAfterFormatted}: ごみ収集はありません`;
+  }
+
+  return body;
+}
+
+/**
+ * 通知メッセージを組み立てる（複数地区対応）
+ */
+export function buildNotificationMessage(
+  tomorrowDate: string,
+  dayAfterDate: string,
+  regionSchedules: RegionSchedule[],
+): NotificationMessage {
+  let body: string;
+
+  if (regionSchedules.length === 1) {
+    // 1地区の場合は従来通りのシンプルなフォーマット
+    const region = regionSchedules[0];
+    body = buildRegionBody(
+      tomorrowDate,
+      dayAfterDate,
+      region.tomorrowSchedules,
+      region.dayAfterSchedules,
+    );
+  } else {
+    // 複数地区の場合は【地区名】セクション形式
+    const sections = regionSchedules.map((region) => {
+      const regionBody = buildRegionBody(
+        tomorrowDate,
+        dayAfterDate,
+        region.tomorrowSchedules,
+        region.dayAfterSchedules,
+      );
+      return `【${region.regionName}】\n${regionBody}`;
+    });
+    body = sections.join("\n\n");
   }
 
   return {
     title: "ごみ出し情報",
     body,
-    calendarPdfUrl: calendarUrl,
-  }
+    calendarPdfUrl: regionSchedules[0]?.calendarUrl,
+  };
 }
 
 /**
@@ -81,66 +126,82 @@ export async function handleScheduledNotification(
   db: D1Database,
   lineChannelAccessToken: string,
 ): Promise<{ sent: number; failed: number }> {
-  const now = new Date()
-  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-  const dayAfter = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000)
+  const now = new Date();
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const dayAfter = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
 
-  const tomorrowDate = toJstDateString(tomorrow)
-  const dayAfterDate = toJstDateString(dayAfter)
+  const tomorrowDate = toJstDateString(tomorrow);
+  const dayAfterDate = toJstDateString(dayAfter);
 
   // 通知対象ユーザーを取得
   const users = await db
-    .prepare(
-      `SELECT u.id, u.line_user_id, u.region_id, r.name as region_name, r.calendar_url
-       FROM users u
-       JOIN regions r ON u.region_id = r.id
-       WHERE u.notify_enabled = 1`,
-    )
-    .all<UserRow>()
+    .prepare(`SELECT id, line_user_id FROM users WHERE notify_enabled = 1`)
+    .all<UserRow>();
 
   if (users.results.length === 0) {
-    return { sent: 0, failed: 0 }
+    return { sent: 0, failed: 0 };
   }
 
-  const lineProvider = new LineProvider(lineChannelAccessToken)
-  let sent = 0
-  let failed = 0
+  const lineProvider = new LineProvider(lineChannelAccessToken);
+  let sent = 0;
+  let failed = 0;
 
   for (const user of users.results) {
-    // 明日・明後日のスケジュールを取得
-    const [tomorrowResult, dayAfterResult] = await Promise.all([
-      db
-        .prepare(
-          `SELECT gs.date, gt.name, gt.color
-           FROM garbage_schedules gs
-           JOIN garbage_types gt ON gs.garbage_type_id = gt.id
-           WHERE gs.region_id = ? AND gs.date = ?`,
-        )
-        .bind(user.region_id, tomorrowDate)
-        .all<ScheduleRow>(),
-      db
-        .prepare(
-          `SELECT gs.date, gt.name, gt.color
-           FROM garbage_schedules gs
-           JOIN garbage_types gt ON gs.garbage_type_id = gt.id
-           WHERE gs.region_id = ? AND gs.date = ?`,
-        )
-        .bind(user.region_id, dayAfterDate)
-        .all<ScheduleRow>(),
-    ])
+    // ユーザーの登録地区一覧を取得
+    const regions = await db
+      .prepare(
+        `SELECT ur.region_id, r.name as region_name, r.calendar_url
+         FROM user_regions ur
+         JOIN regions r ON ur.region_id = r.id
+         WHERE ur.user_id = ?
+         ORDER BY ur.created_at`,
+      )
+      .bind(user.id)
+      .all<UserRegionRow>();
 
-    const message = buildNotificationMessage(
-      tomorrowDate,
-      dayAfterDate,
-      tomorrowResult.results,
-      dayAfterResult.results,
-      user.calendar_url,
-    )
+    if (regions.results.length === 0) {
+      continue;
+    }
 
-    const result = await lineProvider.send(user.line_user_id, message)
+    // 各地区の明日・明後日のスケジュールを取得
+    const regionSchedules: RegionSchedule[] = await Promise.all(
+      regions.results.map(async (region) => {
+        const [tomorrowResult, dayAfterResult] = await Promise.all([
+          db
+            .prepare(
+              `SELECT gs.date, gt.name, gt.color
+               FROM garbage_schedules gs
+               JOIN garbage_types gt ON gs.garbage_type_id = gt.id
+               WHERE gs.region_id = ? AND gs.date = ?`,
+            )
+            .bind(region.region_id, tomorrowDate)
+            .all<ScheduleRow>(),
+          db
+            .prepare(
+              `SELECT gs.date, gt.name, gt.color
+               FROM garbage_schedules gs
+               JOIN garbage_types gt ON gs.garbage_type_id = gt.id
+               WHERE gs.region_id = ? AND gs.date = ?`,
+            )
+            .bind(region.region_id, dayAfterDate)
+            .all<ScheduleRow>(),
+        ]);
+
+        return {
+          regionName: region.region_name,
+          calendarUrl: region.calendar_url,
+          tomorrowSchedules: tomorrowResult.results,
+          dayAfterSchedules: dayAfterResult.results,
+        };
+      }),
+    );
+
+    const message = buildNotificationMessage(tomorrowDate, dayAfterDate, regionSchedules);
+
+    const result = await lineProvider.send(user.line_user_id, message);
 
     // ログを記録
-    const logId = `${user.id}-${tomorrowDate}-${Date.now()}`
+    const logId = `${user.id}-${tomorrowDate}-${Date.now()}`;
     await db
       .prepare(
         `INSERT INTO notification_logs (id, user_id, status, message)
@@ -152,17 +213,15 @@ export async function handleScheduledNotification(
         result.success ? "success" : "failure",
         `${message.title}\n${message.body}`,
       )
-      .run()
+      .run();
 
     if (result.success) {
-      sent++
+      sent++;
     } else {
-      failed++
-      console.error(
-        `Failed to send notification to user ${user.id}: ${result.error}`,
-      )
+      failed++;
+      console.error(`Failed to send notification to user ${user.id}: ${result.error}`);
     }
   }
 
-  return { sent, failed }
+  return { sent, failed };
 }

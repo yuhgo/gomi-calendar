@@ -5,6 +5,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: "http://localhost:3000",
+    timezoneId: "Asia/Tokyo",
   },
   projects: [
     {
