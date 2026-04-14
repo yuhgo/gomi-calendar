@@ -6,6 +6,7 @@ type Bindings = {
   DB: D1Database;
   BUCKET: R2Bucket;
   LINE_CHANNEL_ACCESS_TOKEN: string;
+  DISCORD_BOT_TOKEN: string;
 };
 
 export const app = new Hono<{ Bindings: Bindings }>();
@@ -133,7 +134,10 @@ export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledEvent, env: Bindings, _ctx: ExecutionContext) {
     console.log("Cron triggered: sending garbage notifications");
-    const result = await handleScheduledNotification(env.DB, env.LINE_CHANNEL_ACCESS_TOKEN);
+    const result = await handleScheduledNotification(env.DB, {
+      lineChannelAccessToken: env.LINE_CHANNEL_ACCESS_TOKEN,
+      discordBotToken: env.DISCORD_BOT_TOKEN,
+    });
     console.log(`Notification result: sent=${result.sent}, failed=${result.failed}`);
   },
 };
