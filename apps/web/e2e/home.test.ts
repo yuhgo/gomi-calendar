@@ -87,3 +87,49 @@ test.describe('ホームページ', () => {
     )
   })
 })
+
+test.describe('地区タブ切り替え', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('地区名のタブが表示される', async ({ page }) => {
+    // Arrange: ページはbeforeEachでロード済み
+
+    // Act: 特になし
+
+    // Assert: tabロールの要素に地区名が含まれる
+    await expect(page.getByRole('tab', { name: /新玉|豊川|万年/ })).toBeVisible();
+  });
+
+  test('デフォルトで最初のタブが選択されている', async ({ page }) => {
+    // Arrange: ページはbeforeEachでロード済み
+
+    // Act: 特になし
+
+    // Assert: 新玉地区のタブがaria-selected=trueであること
+    const defaultTab = page.getByRole('tab', { name: /新玉/ });
+    await expect(defaultTab).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('タブ切り替えでURLのregionIdが更新される', async ({ page }) => {
+    // Arrange: ページはbeforeEachでロード済み
+
+    // Act: 豊川地区タブをクリック
+    await page.getByRole('tab', { name: /豊川/ }).click();
+
+    // Assert: URLにregionIdパラメータが含まれる
+    await expect(page).toHaveURL(/regionId/);
+  });
+
+  test('URLにregionIdを指定してアクセスすると対応するタブが選択される', async ({ page }) => {
+    // Arrange: odawara-mannenのregionIdでアクセス
+    await page.goto('/?regionId=odawara-mannen');
+
+    // Act: 特になし
+
+    // Assert: 万年地区のタブが選択状態になること
+    const mannenTab = page.getByRole('tab', { name: /万年/ });
+    await expect(mannenTab).toHaveAttribute('aria-selected', 'true');
+  });
+});
