@@ -83,7 +83,7 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 
 1. **PDF取得・解析**: Claude Codeの専用スキルでPDFを解析し、D1にスケジュールデータを投入
 2. **Web表示**: TanStack Start の server function → Worker API → D1 からスケジュール取得
-3. **通知**: Cron Trigger（毎日21:00 JST = 12:00 UTC）→ D1から翌日のスケジュール取得 → LINE Messaging APIでプッシュ通知
+3. **通知**: Cron Trigger（毎日21:00 JST = 12:00 UTC）→ D1から翌日のスケジュール取得 → ユーザーの登録プロバイダー（LINE / Discord）でプッシュ通知
 
 ### DB（Cloudflare D1 / SQLite）
 
@@ -96,7 +96,7 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 | `regions` | 地区マスタ（id, name, calendar_url） |
 | `garbage_types` | ごみ種類マスタ（id, region_id, name, color） |
 | `garbage_schedules` | 収集スケジュール（id, region_id, garbage_type_id, date） |
-| `users` | ユーザー（id, line_user_id, notify_enabled） |
+| `users` | ユーザー（id, provider, provider_user_id, notify_enabled） |
 | `user_regions` | ユーザー×地区の中間テーブル（user_id, region_id, created_at）※1ユーザー最大2地区 |
 | `notification_logs` | 通知ログ（id, user_id, sent_at, status, message） |
 
@@ -104,7 +104,7 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 
 ### 通知プロバイダーパターン
 
-`apps/worker/src/providers/types.ts` の `NotificationProvider` インターフェースを実装する形で拡張可能（現在はLINEのみ）。
+`apps/worker/src/providers/types.ts` の `NotificationProvider` インターフェースを実装する形で拡張可能（LINE・Discord対応済み）。
 
 ### API エンドポイント（Worker）
 
@@ -134,6 +134,7 @@ pnpm workspace モノレポ（ビルドツール: vite-plus）。
 - `DB` — D1 データベース
 - `BUCKET` — R2 バケット
 - `LINE_CHANNEL_ACCESS_TOKEN` — LINE通知用
+- `DISCORD_BOT_TOKEN` — Discord Bot通知用
 
 ### シークレット管理
 

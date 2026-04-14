@@ -1,59 +1,53 @@
-# 地区タブUI改善 Plans.md
+# Discord Bot 通知対応 Plans.md
 
 作成日: 2026-04-14
 
 ## 背景・目的
 
-現在の地区切り替えUIはドロップダウン（HeroUI `Select`）を使用しているが、以下の課題がある:
-
-- ドロップダウンが目立たず、地区選択できることに気づきにくい
-- 「開く → 選ぶ」の2ステップ操作が必要
-- 地区数が最大2個（FeaturePlan.md による上限）なのにドロップダウンはオーバースペック
-
-**改善方針**: HeroUI の `Tabs` コンポーネントを使い、地区ごとにタブで画面を分ける。各タブ内にその地区のごみカードを表示する。タブの選択状態は TanStack Router の既存 `validateSearch` + `navigate` パターンで URL search params と同期する（新規ライブラリの追加なし）。将来のログイン機能追加後は、ユーザーに紐づく地区（最大2地区）のみをタブ表示する。
+現在の通知はLINE Messaging APIのみ対応しているが、Discord Botでも通知を受け取れるようにする。
+同時に、LINE依存の命名（`line_user_id` 等）を汎用的な名前に変更し、将来的に他のプロバイダーも追加しやすい設計にする。
 
 ### 技術選定
 
-- **タブUI**: HeroUI `Tabs`（`TabsRoot`, `TabList`, `Tab`, `TabPanel`）
-- **URL状態管理**: TanStack Router の `validateSearch` + `navigate`（既存パターンをそのまま活用）
+- **Discord通知**: Discord Bot API（REST API の `POST /channels/{channelId}/messages` または DM）
+- **DB設計**: `users.line_user_id` → `users.provider` + `users.provider_user_id` に分離
+- **プロバイダー切り替え**: `NotificationProvider` インターフェースはそのまま活用
 
 ### 開発アプローチ
 
-**TDD（テスト駆動開発）**: E2E テスト（Playwright）を先に書き、失敗を確認してから実装に進む（Red → Green フロー）。
+**テスト駆動**: Vitest で DiscordProvider の単体テスト、scheduler のプロバイダー切り替えロジックのテストを先に書く。
 
 ---
 
-## Phase 1: E2E テスト作成（Red）
+## Phase 1: DB スキーマの汎用化
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 1.1 | トップページのタブUI E2E テストを `e2e/home.test.ts` に追加。テストケース: (1) 地区名のタブが表示される (2) タブ切り替えでごみカードの内容が地区に応じて変わる (3) タブ切り替えで URL の `regionId` が更新される (4) URL に `regionId` を指定してアクセスすると対応するタブが選択される | テストが存在し、現状の実装（ドロップダウン）では **失敗する** ことを確認 | - | cc:完了 |
-| 1.2 | カレンダーページのタブUI E2E テストを `e2e/calendar.test.ts` に追加。テストケース: (1) 地区名のタブが表示される (2) タブ切り替えでカレンダーのごみ情報が地区に応じて変わる (3) タブ切り替えで URL の `regionId` が更新される | テストが存在し、現状の実装（ドロップダウン）では **失敗する** ことを確認 | - | cc:完了 |
-| 1.3 | `pnpm test:e2e` を実行し、追加したテストが全て失敗（Red）することを確認 | 新規テストが失敗し、既存テストは pass する | 1.1, 1.2 | cc:完了 |
+| 1.1 | マイグレーション `0007_multi-provider.sql` を作成。`users` テーブルに `provider TEXT NOT NULL DEFAULT 'line'` と `provider_user_id TEXT NOT NULL DEFAULT ''` カラムを追加し、既存の `line_user_id` の値を `provider_user_id` にコピー。その後 `line_user_id` カラムを DROP する | マイグレーション SQL が存在し、`wrangler d1 migrations apply` でエラーなく適用できる | - | cc:完了 |
+| 1.2 | `packages/shared/src/types/user.ts` の `User` 型を更新。`lineUserId` → `provider` + `providerUserId` に変更 | 型定義が更新され、`pnpm check` がエラーなく通る | 1.1 | cc:完了 |
 
-## Phase 2: RegionTabs コンポーネント作成（Green）
-
-| Task | 内容 | DoD | Depends | Status |
-|------|------|-----|---------|--------|
-| 2.1 | HeroUI `Tabs` を使った `RegionTabs` コンポーネントを作成。props で `regions`, `selectedRegionId`, `onRegionChange` を受け取る | `RegionTabs` が地区名をタブとして表示し、タブ切り替え時に `onRegionChange` コールバックが呼ばれる | Phase 1 | cc:完了 |
-
-## Phase 3: 各ページにタブ適用（Green）
+## Phase 2: DiscordProvider 実装
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 3.1 | `routes/index.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、対応するごみカード（今日・明日・明後日）が表示される。URL の `regionId` が同期される | Phase 2 | cc:完了 |
-| 3.2 | `routes/calendar.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、カレンダー＋選択日のごみカードが地区に応じて更新される。URL の `regionId` が同期される | Phase 2 | cc:完了 |
+| 2.1 | `apps/worker/src/providers/discord.ts` を作成。`NotificationProvider` インターフェースを実装し、Discord Bot API でDMメッセージを送信する | `DiscordProvider` クラスが存在し、`send(userId, message)` が Discord API を呼び出す | Phase 1 | cc:完了 |
+| 2.2 | DiscordProvider の Vitest 単体テストを作成。fetch をモックして正常系・エラー系をテスト | テストが存在し `pnpm test` で pass する | 2.1 | cc:完了 |
 
-## Phase 4: 旧コンポーネント削除・整理
-
-| Task | 内容 | DoD | Depends | Status |
-|------|------|-----|---------|--------|
-| 4.1 | `RegionSelector.tsx` を削除し、import を全箇所から除去 | `RegionSelector` への参照が 0 件。`pnpm check` がエラーなく通る | Phase 3 | cc:完了 |
-
-## Phase 5: テスト通過・動作確認（Green 確認）
+## Phase 3: scheduler のマルチプロバイダー対応
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 5.1 | Phase 1 で追加した E2E テストが全て pass する | `pnpm test:e2e` で新規タブUIテストが全て Green になる | Phase 4 | cc:完了 |
-| 5.2 | 既存の Vitest・Playwright テストが pass する | `pnpm test` と `pnpm test:e2e` がエラーなく通る | 5.1 | cc:完了 |
-| 5.3 | dev server でトップページ・カレンダーページのタブ切り替えを目視確認 | 両ページでタブが正しく表示・切り替えでき、ごみ情報が正しく表示される | 5.2 | cc:完了 |
+| 3.1 | `scheduler.ts` を修正。ユーザーの `provider` フィールドに応じて `LineProvider` / `DiscordProvider` を切り替えて通知を送信する。DB クエリの `line_user_id` → `provider_user_id` に変更 | ユーザーの provider が `line` なら LINE、`discord` なら Discord で通知が送られる | Phase 2 | cc:完了 |
+| 3.2 | scheduler のマルチプロバイダー切り替えロジックの Vitest テストを作成 | テストが存在し `pnpm test` で pass する | 3.1 | cc:完了 |
+
+## Phase 4: Worker エントリポイント更新
+
+| Task | 内容 | DoD | Depends | Status |
+|------|------|-----|---------|--------|
+| 4.1 | `apps/worker/src/index.ts` の `Bindings` 型に `DISCORD_BOT_TOKEN` を追加。`scheduled` ハンドラーで両トークンを `handleScheduledNotification` に渡す | 型エラーなし。`pnpm check` が通る | Phase 3 | cc:完了 |
+
+## Phase 5: ドキュメント更新
+
+| Task | 内容 | DoD | Depends | Status |
+|------|------|-----|---------|--------|
+| 5.1 | `AGENTS.md` の環境変数セクションに `DISCORD_BOT_TOKEN` を追加。DB テーブル構成の `users` カラム説明を更新 | AGENTS.md が最新の実装を反映している | Phase 4 | cc:完了 |

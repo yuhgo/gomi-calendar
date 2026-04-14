@@ -1,7 +1,10 @@
+export type NotificationProviderType = "line" | "discord";
+
 export interface User {
   id: string;
   regionIds: string[];
-  lineUserId: string;
+  provider: NotificationProviderType;
+  providerUserId: string;
   notifyEnabled: boolean;
   createdAt: string;
 }

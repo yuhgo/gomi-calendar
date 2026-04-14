@@ -1,5 +1,6 @@
 import { LineProvider } from "../providers/line";
-import type { NotificationMessage } from "../providers/types";
+import { DiscordProvider } from "../providers/discord";
+import type { NotificationMessage, NotificationProvider } from "../providers/types";
 
 interface ScheduleRow {
   date: string;
@@ -9,7 +10,8 @@ interface ScheduleRow {
 
 interface UserRow {
   id: string;
-  line_user_id: string;
+  provider: string;
+  provider_user_id: string;
 }
 
 interface UserRegionRow {
@@ -122,9 +124,25 @@ export function buildNotificationMessage(
  * Cronトリガーのメイン処理
  * 全ユーザーに明日・明後日のごみ出し情報を通知する
  */
+export interface ProviderTokens {
+  lineChannelAccessToken: string;
+  discordBotToken: string;
+}
+
+function getProvider(providerType: string, tokens: ProviderTokens): NotificationProvider | null {
+  switch (providerType) {
+    case "line":
+      return new LineProvider(tokens.lineChannelAccessToken);
+    case "discord":
+      return new DiscordProvider(tokens.discordBotToken);
+    default:
+      return null;
+  }
+}
+
 export async function handleScheduledNotification(
   db: D1Database,
-  lineChannelAccessToken: string,
+  tokens: ProviderTokens,
 ): Promise<{ sent: number; failed: number }> {
   const now = new Date();
   const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -135,14 +153,13 @@ export async function handleScheduledNotification(
 
   // 通知対象ユーザーを取得
   const users = await db
-    .prepare(`SELECT id, line_user_id FROM users WHERE notify_enabled = 1`)
+    .prepare(`SELECT id, provider, provider_user_id FROM users WHERE notify_enabled = 1`)
     .all<UserRow>();
 
   if (users.results.length === 0) {
     return { sent: 0, failed: 0 };
   }
 
-  const lineProvider = new LineProvider(lineChannelAccessToken);
   let sent = 0;
   let failed = 0;
 
@@ -198,7 +215,14 @@ export async function handleScheduledNotification(
 
     const message = buildNotificationMessage(tomorrowDate, dayAfterDate, regionSchedules);
 
-    const result = await lineProvider.send(user.line_user_id, message);
+    const provider = getProvider(user.provider, tokens);
+    if (!provider) {
+      console.error(`Unknown provider "${user.provider}" for user ${user.id}`);
+      failed++;
+      continue;
+    }
+
+    const result = await provider.send(user.provider_user_id, message);
 
     // ログを記録
     const logId = `${user.id}-${tomorrowDate}-${Date.now()}`;
