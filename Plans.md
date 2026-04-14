@@ -48,7 +48,7 @@
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 4.1 | `RegionSelector.tsx` を削除し、import を全箇所から除去 | `RegionSelector` への参照が 0 件。`pnpm check` がエラーなく通る | Phase 3 | cc:TODO |
+| 4.1 | `RegionSelector.tsx` を削除し、import を全箇所から除去 | `RegionSelector` への参照が 0 件。`pnpm check` がエラーなく通る | Phase 3 | cc:完了 |
 
 ## Phase 5: テスト通過・動作確認（Green 確認）
 
