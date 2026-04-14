@@ -94,46 +94,34 @@ test.describe('地区タブ切り替え', () => {
   });
 
   test('地区名のタブが表示される', async ({ page }) => {
-    // Arrange: ページはbeforeEachでロード済み
-
-    // Act: 特になし
-
-    // Assert: tabロールの要素に地区名が含まれる（SSRハイドレーション完了を待つ）
+    // Assert
     await expect(page.getByRole('tab', { name: /新玉|豊川|万年/ }).first()).toBeVisible({ timeout: 10000 });
   });
 
   test('デフォルトで最初のタブが選択されている', async ({ page }) => {
-    // Arrange: ページはbeforeEachでロード済み
-
-    // Act: 特になし
-
-    // Assert: 新玉地区のタブがaria-selected=trueであること
+    // Assert
     const defaultTab = page.getByRole('tab', { name: /新玉/ });
     await expect(defaultTab).toHaveAttribute('aria-selected', 'true');
   });
 
-  // NOTE: HeroUI Tabs は react-aria の usePress を使用しており、
-  // Playwright のヘッドレスモードではクリックイベントが正常に処理されない。
-  // ブラウザ上での手動操作では動作確認済み。
+  // NOTE: react-aria の usePress は Playwright ヘッドレスモードでクリックが処理されない。
   // TODO: react-aria headless click 修正後に unskip する
   test.skip('タブ切り替えでURLのregionIdが更新される', async ({ page }) => {
     // Arrange
     await expect(page.getByRole('tab', { name: /豊川/ })).toBeVisible({ timeout: 10000 });
 
-    // Act: 豊川地区タブをクリック
+    // Act
     await page.getByRole('tab', { name: /豊川/ }).click();
 
-    // Assert: URLにregionIdパラメータが含まれる
+    // Assert
     await expect(page).toHaveURL(/regionId/);
   });
 
   test('URLにregionIdを指定してアクセスすると対応するタブが選択される', async ({ page }) => {
-    // Arrange: odawara-mannenのregionIdでアクセス
+    // Arrange
     await page.goto('/?regionId=odawara-mannen');
 
-    // Act: 特になし
-
-    // Assert: 万年地区のタブが選択状態になること
+    // Assert
     const mannenTab = page.getByRole('tab', { name: /万年/ });
     await expect(mannenTab).toHaveAttribute('aria-selected', 'true');
   });

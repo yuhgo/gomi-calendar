@@ -141,32 +141,18 @@ test.describe('カレンダーページ 地区タブ切り替え', () => {
   })
 
   test('地区名のタブが表示される', async ({ page }) => {
-    // Arrange
-    // カレンダーページにアクセス（beforeEach で実施済み）
-
-    // Act
-    // 特になし（ページ表示のみ）
-
     // Assert
     const tab = page.getByRole('tab', { name: /新玉|豊川|万年/ })
     await expect(tab.first()).toBeVisible()
   })
 
   test('デフォルトで最初のタブが選択されている', async ({ page }) => {
-    // Arrange
-    // カレンダーページにアクセス（beforeEach で実施済み）
-
-    // Act
-    // 特になし（ページ表示のみ）
-
     // Assert
     const defaultTab = page.getByRole('tab', { name: /新玉/ })
     await expect(defaultTab).toHaveAttribute('aria-selected', 'true')
   })
 
-  // NOTE: HeroUI Tabs は react-aria の usePress を使用しており、
-  // Playwright のヘッドレスモードではクリックイベントが正常に処理されない。
-  // ブラウザ上での手動操作では動作確認済み。
+  // NOTE: react-aria の usePress は Playwright ヘッドレスモードでクリックが処理されない。
   // TODO: react-aria headless click 修正後に unskip する
   test.skip('タブ切り替えでURLのregionIdが更新される', async ({ page }) => {
     // Arrange

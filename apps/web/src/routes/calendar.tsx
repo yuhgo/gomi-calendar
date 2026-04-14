@@ -19,26 +19,20 @@ import {
   type GarbageSchedule,
 } from '../lib/schedules.functions'
 import { getRegions } from '../lib/regions.functions'
+import { toDateString } from '../lib/date'
+import { DEFAULT_REGION, validateRegionSearch } from '../lib/region'
 import GarbageCard from '../components/GarbageCard'
-import RegionTabs from '../components/RegionTabs'
-
-const DEFAULT_REGION = 'odawara-aratama'
+import PageHeader from '../components/PageHeader'
 
 function dateValueToString(d: DateValue): string {
   return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`
 }
 
 export const Route = createFileRoute('/calendar')({
-  validateSearch: (search: Record<string, unknown>): { regionId?: string } => ({
-    regionId: (search.regionId as string) || undefined,
-  }),
+  validateSearch: validateRegionSearch,
   loaderDeps: ({ search }) => ({ regionId: search.regionId || DEFAULT_REGION }),
   loader: async ({ deps }) => {
-    const now = new Date()
-    const y = now.getFullYear()
-    const m = String(now.getMonth() + 1).padStart(2, '0')
-    const d = String(now.getDate()).padStart(2, '0')
-    const todayStr = `${y}-${m}-${d}`
+    const todayStr = toDateString(new Date())
 
     const [schedules, regions] = await Promise.all([
       getSchedules({
@@ -103,8 +97,8 @@ function CalendarPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold">カレンダー</h2>
-      <RegionTabs
+      <PageHeader
+        title="カレンダー"
         regions={regions}
         selectedRegionId={regionId}
         onRegionChange={(newRegionId) => {
