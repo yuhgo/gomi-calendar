@@ -1,22 +1,13 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { getMultiDaySchedules } from '../lib/schedules.functions'
 import { getRegions } from '../lib/regions.functions'
+import { toDateString } from '../lib/date'
+import { DEFAULT_REGION, validateRegionSearch } from '../lib/region'
 import GarbageCard from '../components/GarbageCard'
-import RegionSelector from '../components/RegionSelector'
-
-const DEFAULT_REGION = 'odawara-aratama'
-
-function toDateString(date: Date): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
+import PageHeader from '../components/PageHeader'
 
 export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): { regionId?: string } => ({
-    regionId: (search.regionId as string) || undefined,
-  }),
+  validateSearch: validateRegionSearch,
   loaderDeps: ({ search }) => ({ regionId: search.regionId || DEFAULT_REGION }),
   loader: async ({ deps }) => {
     const now = new Date()
@@ -45,16 +36,14 @@ function Home() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">ごみ出し情報</h2>
-        <RegionSelector
-          regions={regions}
-          selectedRegionId={regionId}
-          onRegionChange={(newRegionId) => {
-            navigate({ to: '/', search: { regionId: newRegionId } })
-          }}
-        />
-      </div>
+      <PageHeader
+        title="ごみ出し情報"
+        regions={regions}
+        selectedRegionId={regionId}
+        onRegionChange={(newRegionId) => {
+          navigate({ to: '/', search: { regionId: newRegionId } })
+        }}
+      />
       {results.map((r, i) => (
         <GarbageCard
           key={r.date}

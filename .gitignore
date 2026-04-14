@@ -12,6 +12,7 @@ routeTree.gen.ts
 .claude/
 .dev.vars
 .playwright-cli/
+.playwright-mcp/
 test-results/
 playwright-report/
 .windsurf/
