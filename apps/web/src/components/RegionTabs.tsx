@@ -21,7 +21,13 @@ export default function RegionTabs({ regions, selectedRegionId, onRegionChange }
                 : ''
             }`}
           >
-            {region.name}
+            {region.name.includes(' ')
+              ? <span className="flex flex-col items-center leading-tight">
+                  <span className="text-[10px] text-muted">{region.name.split(' ')[0]}</span>
+                  <span>{region.name.split(' ').slice(1).join(' ')}</span>
+                </span>
+              : region.name
+            }
           </Tab>
         ))}
       </TabList>
