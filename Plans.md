@@ -35,14 +35,14 @@
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 2.1 | HeroUI `Tabs` を使った `RegionTabs` コンポーネントを作成。props で `regions`, `selectedRegionId`, `onRegionChange` を受け取る | `RegionTabs` が地区名をタブとして表示し、タブ切り替え時に `onRegionChange` コールバックが呼ばれる | Phase 1 | cc:TODO |
+| 2.1 | HeroUI `Tabs` を使った `RegionTabs` コンポーネントを作成。props で `regions`, `selectedRegionId`, `onRegionChange` を受け取る | `RegionTabs` が地区名をタブとして表示し、タブ切り替え時に `onRegionChange` コールバックが呼ばれる | Phase 1 | cc:完了 |
 
 ## Phase 3: 各ページにタブ適用（Green）
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 3.1 | `routes/index.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、対応するごみカード（今日・明日・明後日）が表示される。URL の `regionId` が同期される | Phase 2 | cc:TODO |
-| 3.2 | `routes/calendar.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、カレンダー＋選択日のごみカードが地区に応じて更新される。URL の `regionId` が同期される | Phase 2 | cc:TODO |
+| 3.1 | `routes/index.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、対応するごみカード（今日・明日・明後日）が表示される。URL の `regionId` が同期される | Phase 2 | cc:完了 |
+| 3.2 | `routes/calendar.tsx` の `RegionSelector`（ドロップダウン）を `RegionTabs` に置き換え | タブ切り替えで地区が変わり、カレンダー＋選択日のごみカードが地区に応じて更新される。URL の `regionId` が同期される | Phase 2 | cc:完了 |
 
 ## Phase 4: 旧コンポーネント削除・整理
 

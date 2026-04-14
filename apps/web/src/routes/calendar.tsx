@@ -20,7 +20,7 @@ import {
 } from '../lib/schedules.functions'
 import { getRegions } from '../lib/regions.functions'
 import GarbageCard from '../components/GarbageCard'
-import RegionSelector from '../components/RegionSelector'
+import RegionTabs from '../components/RegionTabs'
 
 const DEFAULT_REGION = 'odawara-aratama'
 
@@ -103,19 +103,17 @@ function CalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">カレンダー</h2>
-        <RegionSelector
-          regions={regions}
-          selectedRegionId={regionId}
-          onRegionChange={(newRegionId) => {
-            navigate({
-              to: '/calendar',
-              search: { regionId: newRegionId },
-            })
-          }}
-        />
-      </div>
+      <h2 className="text-xl font-bold">カレンダー</h2>
+      <RegionTabs
+        regions={regions}
+        selectedRegionId={regionId}
+        onRegionChange={(newRegionId) => {
+          navigate({
+            to: '/calendar',
+            search: { regionId: newRegionId },
+          })
+        }}
+      />
 
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         <Surface className="rounded-xl p-4 shadow-md">

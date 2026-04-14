@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { getMultiDaySchedules } from '../lib/schedules.functions'
 import { getRegions } from '../lib/regions.functions'
 import GarbageCard from '../components/GarbageCard'
-import RegionSelector from '../components/RegionSelector'
+import RegionTabs from '../components/RegionTabs'
 
 const DEFAULT_REGION = 'odawara-aratama'
 
@@ -45,16 +45,14 @@ function Home() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">ごみ出し情報</h2>
-        <RegionSelector
-          regions={regions}
-          selectedRegionId={regionId}
-          onRegionChange={(newRegionId) => {
-            navigate({ to: '/', search: { regionId: newRegionId } })
-          }}
-        />
-      </div>
+      <h2 className="text-xl font-bold">ごみ出し情報</h2>
+      <RegionTabs
+        regions={regions}
+        selectedRegionId={regionId}
+        onRegionChange={(newRegionId) => {
+          navigate({ to: '/', search: { regionId: newRegionId } })
+        }}
+      />
       {results.map((r, i) => (
         <GarbageCard
           key={r.date}
