@@ -15,10 +15,11 @@ export default function RegionTabs({ regions, selectedRegionId, onRegionChange }
           <Tab
             key={region.id}
             id={region.id}
-            className={region.id === selectedRegionId
-              ? 'bg-white text-foreground shadow-sm'
-              : undefined
-            }
+            className={`h-auto whitespace-normal py-2${
+              region.id === selectedRegionId
+                ? ' bg-white text-foreground shadow-sm'
+                : ''
+            }`}
           >
             {region.name}
           </Tab>
