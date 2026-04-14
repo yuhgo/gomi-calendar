@@ -54,6 +54,6 @@
 
 | Task | 内容 | DoD | Depends | Status |
 |------|------|-----|---------|--------|
-| 5.1 | Phase 1 で追加した E2E テストが全て pass する | `pnpm test:e2e` で新規タブUIテストが全て Green になる | Phase 4 | cc:TODO |
-| 5.2 | 既存の Vitest・Playwright テストが pass する | `pnpm test` と `pnpm test:e2e` がエラーなく通る | 5.1 | cc:TODO |
-| 5.3 | dev server でトップページ・カレンダーページのタブ切り替えを目視確認 | 両ページでタブが正しく表示・切り替えでき、ごみ情報が正しく表示される | 5.2 | cc:TODO |
+| 5.1 | Phase 1 で追加した E2E テストが全て pass する | `pnpm test:e2e` で新規タブUIテストが全て Green になる | Phase 4 | cc:完了 |
+| 5.2 | 既存の Vitest・Playwright テストが pass する | `pnpm test` と `pnpm test:e2e` がエラーなく通る | 5.1 | cc:完了 |
+| 5.3 | dev server でトップページ・カレンダーページのタブ切り替えを目視確認 | 両ページでタブが正しく表示・切り替えでき、ごみ情報が正しく表示される | 5.2 | cc:完了 |
